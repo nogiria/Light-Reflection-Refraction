@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light: Rank Maker MCQs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0a0a1a;
+            color: #e0e0ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .neon-border {
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 15px #8b5cf6, inset 0 0 5px #8b5cf6;
+        }
+        .neon-text {
+            text-shadow: 0 0 10px #6366f1;
+        }
+        .option-card {
+            background: rgba(30, 30, 60, 0.6);
+            transition: all 0.3s ease;
+            border: 1px solid #444;
+        }
+        .option-card:hover {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.2);
+            transform: translateX(5px);
+        }
+        .selected {
+            border-color: #00d4ff !important;
+            background: rgba(0, 212, 255, 0.2) !important;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        .glass-panel {
+            background: rgba(15, 15, 35, 0.8);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div id="setup-screen" class="max-w-2xl w-full text-center space-y-6 mt-10">
+        <h1 class="text-4xl md:text-5xl font-bold neon-text text-violet-400">Physics Mastery</h1>
+        <h2 class="text-xl text-blue-300">Light Reflection & Refraction | Rank Maker Series</h2>
+        <p class="text-gray-400 italic">Curated for Karun Madhav S. - Based on CBSE Previous Year Papers</p>
+        
+        <div class="glass-panel p-6 rounded-xl border border-violet-500/30 text-left">
+            <h3 class="text-lg font-semibold mb-2 text-violet-300">Exam Instructions:</h3>
+            <ul class="list-disc list-inside space-y-1 text-sm text-gray-300">
+                <li>20 Advanced Level MCQs (Conceptual & Numerical).</li>
+                <li>Source: CBSE Board Exams (2018 - 2024).</li>
+                <li>No negative marking (Standard CBSE format).</li>
+                <li>Timer starts as soon as you begin.</li>
+            </ul>
+        </div>
+        
+        <button onclick="startQuiz()" class="px-8 py-3 bg-violet-600 hover:bg-violet-500 text-white font-bold rounded-full transition-all neon-border">
+            START CHALLENGE
+        </button>
+    </div>
+
+    <div id="quiz-container" class="hidden max-w-3xl w-full space-y-6">
+        <div class="flex justify-between items-center bg-gray-900/50 p-4 rounded-lg border-b border-violet-500">
+            <div id="progress" class="text-blue-400 font-mono">Question: 1/20</div>
+            <div id="timer" class="text-violet-400 font-mono">Time: 00:00</div>
+        </div>
+
+        <div class="glass-panel p-8 rounded-2xl border border-violet-500/20">
+            <div id="source-tag" class="text-xs font-bold text-violet-500 mb-2 tracking-widest uppercase">SOURCE: CBSE 2023</div>
+            <div id="question-text" class="text-xl md:text-2xl font-medium leading-relaxed mb-8">
+                Loading question...
+            </div>
+
+            <div id="options-grid" class="space-y-4">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <div class="flex justify-between mt-6">
+            <button onclick="skipQuestion()" class="px-6 py-2 text-gray-400 hover:text-white transition">Skip Question</button>
+            <button id="next-btn" onclick="nextQuestion()" class="px-10 py-3 bg-indigo-600 text-white rounded-lg font-bold shadow-lg disabled:opacity-50" disabled>NEXT</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden max-w-4xl w-full space-y-8 pb-12">
+        <div class="text-center">
+            <h1 class="text-4xl font-bold neon-text text-violet-400">PERFORMANCE ANALYSIS</h1>
+            <p class="text-blue-300 mt-2">Light Reflection & Refraction</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-panel p-4 rounded-xl border border-blue-500/30 text-center">
+                <div class="text-sm text-gray-400">Score</div>
+                <div id="res-score" class="text-2xl font-bold text-blue-400">0/20</div>
+            </div>
+            <div class="glass-panel p-4 rounded-xl border border-violet-500/30 text-center">
+                <div class="text-sm text-gray-400">Percentage</div>
+                <div id="res-percent" class="text-2xl font-bold text-violet-400">0%</div>
+            </div>
+            <div class="glass-panel p-4 rounded-xl border border-blue-500/30 text-center">
+                <div class="text-sm text-gray-400">Accuracy</div>
+                <div id="res-accuracy" class="text-2xl font-bold text-blue-400">0%</div>
+            </div>
+            <div class="glass-panel p-4 rounded-xl border border-violet-500/30 text-center">
+                <div class="text-sm text-gray-400">Time Taken</div>
+                <div id="res-time" class="text-2xl font-bold text-violet-400">00:00</div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-6 rounded-xl border border-gray-700">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                Review: Skipped or Incorrect Questions
+            </h3>
+            <div id="review-list" class="space-y-4 divide-y divide-gray-800">
+                <!-- Mistakes injected here -->
+            </div>
+        </div>
+
+        <div class="text-center">
+            <button onclick="location.reload()" class="px-8 py-3 bg-violet-600 rounded-full font-bold">RETAKE QUIZ</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "A point source of light is placed at the focus of a concave mirror. After reflection, the light rays will:",
+                o: ["Converge at the center of curvature", "Pass through the focus again", "Emerge parallel to the principal axis", "Diverge appearing to come from infinity"],
+                a: 2,
+                s: "CBSE 2019"
+            },
+            {
+                q: "A student conducts an experiment with a convex lens of focal length 15 cm. If the object is placed at 20 cm, the nature and size of image is:",
+                o: ["Real, Inverted, Diminished", "Real, Inverted, Magnified", "Virtual, Erect, Magnified", "Real, Inverted, Same Size"],
+                a: 1,
+                s: "CBSE 2023"
+            },
+            {
+                q: "The refractive index of glass is 1.5 and water is 1.33. The speed of light will be:",
+                o: ["Same in both", "Higher in glass", "Higher in water", "Higher in vacuum than water but lower than glass"],
+                a: 2,
+                s: "CBSE 2020"
+            },
+            {
+                q: "A ray of light passes from medium A to medium B. If the angle of incidence is 45° and angle of refraction is 30°, the refractive index of B relative to A is:",
+                o: ["1/√2", "√2", "1/2", "2"],
+                a: 1,
+                s: "CBSE 2021 (Term 1)"
+            },
+            {
+                q: "For a real object, which of the following can never produce a real image?",
+                o: ["Concave Mirror", "Convex Lens", "Concave Lens", "Both Concave Lens and Convex Mirror"],
+                a: 3,
+                s: "CBSE 2022"
+            },
+            {
+                q: "An object is placed at 0.06m from a convex lens of focal length 0.1m. The magnification produced is:",
+                o: ["+2.5", "-2.5", "+0.4", "-0.4"],
+                a: 0,
+                s: "CBSE Sample Paper 2024"
+            },
+            {
+                q: "If the power of a lens is -2.0 D, then the focal length and type of lens are:",
+                o: ["-50 cm, Convex", "-50 cm, Concave", "+50 cm, Concave", "-20 cm, Concave"],
+                a: 1,
+                s: "CBSE 2020"
+            },
+            {
+                q: "A ray of light is incident on a rectangular glass slab. The emergent ray is:",
+                o: ["Parallel to the incident ray but laterally displaced", "Perpendicular to the incident ray", "Parallel to the incident ray without displacement", "Convergent towards the principal axis"],
+                a: 0,
+                s: "CBSE 2018"
+            },
+            {
+                q: "The focal length of a plane mirror is:",
+                o: ["Zero", "Positive", "Negative", "Infinity"],
+                a: 3,
+                s: "CBSE 2019"
+            },
+            {
+                q: "Where should an object be placed in front of a convex lens to get a real image of the size of the object?",
+                o: ["At the focus", "At twice the focal length", "At infinity", "Between optical center and focus"],
+                a: 1,
+                s: "CBSE 2022"
+            },
+            {
+                q: "In which of the following, the image of an object placed at infinity will be highly diminished and point sized?",
+                o: ["Concave mirror only", "Convex mirror only", "Convex lens only", "All of these"],
+                a: 3,
+                s: "CBSE 2023"
+            },
+            {
+                q: "The laws of reflection hold true for:",
+                o: ["Plane mirrors only", "Concave mirrors only", "Convex mirrors only", "All reflecting surfaces"],
+                a: 3,
+                s: "CBSE 2020"
+            },
+            {
+                q: "A student traces the path of a ray of light through a triangular glass prism. The angle of deviation depends on:",
+                o: ["Angle of incidence only", "Angle of prism only", "Refractive index of material only", "All of the above"],
+                a: 3,
+                s: "CBSE 2018"
+            },
+            {
+                q: "When light travels from rarer to denser medium, its speed:",
+                o: ["Increases", "Decreases", "Remains constant", "First increases then decreases"],
+                a: 1,
+                s: "CBSE 2021"
+            },
+            {
+                q: "A full length image of a distant tall building can definitely be seen by using:",
+                o: ["A concave mirror", "A convex mirror", "A plane mirror", "Both concave as well as plane mirror"],
+                a: 1,
+                s: "CBSE Exemplar / 2023"
+            },
+            {
+                q: "Magnification produced by a rear view mirror fitted in vehicles:",
+                o: ["Is less than 1", "Is more than 1", "Is equal to 1", "Can be more or less than 1"],
+                a: 0,
+                s: "CBSE 2019"
+            },
+            {
+                q: "The refractive index of transparent medium is greater than one because:",
+                o: ["Speed of light in vacuum < Speed in medium", "Speed of light in vacuum > Speed in medium", "Frequency increases in medium", "Wavelength increases in medium"],
+                a: 1,
+                s: "CBSE 2022"
+            },
+            {
+                q: "If a ray of light falls normally on the surface of a glass slab, the angle of refraction is:",
+                o: ["90°", "45°", "0°", "180°"],
+                a: 2,
+                s: "CBSE 2018"
+            },
+            {
+                q: "To get a magnification of -0.5 with a concave mirror, the object should be placed:",
+                o: ["At F", "Between C and F", "Beyond C", "At C"],
+                a: 2,
+                s: "CBSE Advanced Mock"
+            },
+            {
+                q: "The power of a combination of two lenses of power +1.5 D and -2.5 D is:",
+                o: ["+4.0 D", "-1.0 D", "+1.0 D", "-4.0 D"],
+                a: 1,
+                s: "CBSE 2023"
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let userAnswers = []; // null for skip, index for selection
+        let startTime, timerInterval;
+
+        function startQuiz() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            startTime = Date.now();
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const s = (elapsed % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `Time: ${m}:${s}`;
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const data = questions[currentIdx];
+            document.getElementById('progress').innerText = `Question: ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('source-tag').innerText = `SOURCE: ${data.s}`;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            data.o.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = "option-card p-4 rounded-xl cursor-pointer flex items-center gap-4";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full border border-violet-500 flex items-center justify-center text-sm font-bold">${String.fromCharCode(65 + i)}</span>
+                    <span class="flex-1">${opt}</span>
+                `;
+                btn.onclick = () => selectOption(i);
+                grid.appendChild(btn);
+            });
+            
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        function selectOption(idx) {
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(c => c.classList.remove('selected'));
+            cards[idx].classList.add('selected');
+            
+            userAnswers[currentIdx] = idx;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function skipQuestion() {
+            userAnswers[currentIdx] = null;
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            let correct = 0;
+            let skipped = 0;
+            let wrong = 0;
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const userChoice = userAnswers[i];
+                if (userChoice === undefined || userChoice === null) {
+                    skipped++;
+                    addToReview(i, "Skipped");
+                } else if (userChoice === q.a) {
+                    correct++;
+                } else {
+                    wrong++;
+                    addToReview(i, "Incorrect");
+                }
+            });
+
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const s = (elapsed % 60).toString().padStart(2, '0');
+
+            document.getElementById('res-score').innerText = `${correct}/${questions.length}`;
+            document.getElementById('res-percent').innerText = `${(correct/questions.length * 100).toFixed(1)}%`;
+            document.getElementById('res-accuracy').innerText = `${(correct / (questions.length - skipped) * 100 || 0).toFixed(1)}%`;
+            document.getElementById('res-time').innerText = `${m}:${s}`;
+
+            if (correct === questions.length) {
+                reviewList.innerHTML = '<p class="text-green-400 font-bold p-4">Perfect Score! No mistakes to review.</p>';
+            }
+        }
+
+        function addToReview(idx, status) {
+            const q = questions[idx];
+            const item = document.createElement('div');
+            item.className = "py-4";
+            const userAnsText = userAnswers[idx] !== null ? q.o[userAnswers[idx]] : "None";
+            
+            item.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-sm font-bold text-violet-400">Q${idx + 1} (${status})</span>
+                    <span class="text-[10px] text-gray-500">${q.s}</span>
+                </div>
+                <p class="text-gray-200 mb-2">${q.q}</p>
+                <div class="text-sm space-y-1">
+                    <div class="text-red-400">Your Answer: ${userAnsText}</div>
+                    <div class="text-green-400">Correct Answer: ${q.o[q.a]}</div>
+                </div>
+            `;
+            document.getElementById('review-list').appendChild(item);
+        }
+    </script>
+</body>
+</html>
